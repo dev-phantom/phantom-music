@@ -35,10 +35,17 @@ main { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1f
 .reels { position: absolute; left: 17.6%; right: 17.6%; top: 36.7%; height: 31%; border-radius: 10cqw; cursor: grab; touch-action: none; }
 .reels.held { cursor: grabbing; }
 
+/* ---- two tapes at once ---- */
+.bay { position: relative; width: 100%; display: grid; justify-items: center; }
+.bay .cassette { grid-area: 1 / 1; transition: transform .6s var(--spring); }
+.guest { transform: translateX(110%) rotate(9deg); }
+.both #cassette { transform: translateX(-23%) scale(.6) rotate(-3deg); } .both .guest { transform: translateX(23%) scale(.6) rotate(3deg); }
+.both .reels { cursor: default; }
+
 /* ---- under it ---- */
 .seek { width: var(--wide); display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 12px; margin-top: 22px; font-variant-numeric: tabular-nums; font-weight: 600; }
 .seek time:last-child { text-align: right; }
-.seek input { appearance: none; width: 100%; height: 28px; cursor: pointer; background: linear-gradient(var(--ink), var(--ink)) 0 50% / var(--p, 0%) 5px no-repeat, linear-gradient(color-mix(in srgb, var(--ink) 24%, transparent) 0 0) 0 50% / 100% 5px no-repeat; }
+.seek input { appearance: none; width: 100%; height: 28px; cursor: pointer; background: linear-gradient(var(--ink) 0 0) var(--mark, -20px) 50% / 4px 20px no-repeat, linear-gradient(var(--ink), var(--ink)) 0 50% / var(--p, 0%) 5px no-repeat, linear-gradient(color-mix(in srgb, var(--ink) 24%, transparent) 0 0) 0 50% / 100% 5px no-repeat; }
 .seek input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); }
 .seek input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--ink); }
 
@@ -50,7 +57,7 @@ main { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1f
 .keys button:active, .keys [aria-pressed=true] { box-shadow: inset 0 -2px 0 #DCD8D0, inset 0 4px 0 rgb(0 0 0 / .1); padding-bottom: 0; }
 .keys #play:active, .keys #play[aria-pressed=true] { box-shadow: inset 0 4px 0 rgb(0 0 0 / .2); }
 .keys button:focus-visible { z-index: 1; outline-color: var(--ink); }
-.keys svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .keys .fill { fill: currentColor; stroke-width: 1; }
+.keys svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .keys .fill { fill: currentColor; stroke-width: 1; } .keys .cap { stroke-width: 4; } #mix[aria-pressed=true] { background: var(--shell); color: var(--on); box-shadow: inset 0 4px 0 rgb(0 0 0 / .2); }
 
 .knob { display: grid; justify-items: center; width: 76px; font-size: 14px; font-weight: 600; line-height: 1.35; }
 .knob button { position: relative; width: 68px; height: 68px; margin-bottom: 8px; border-radius: 50%; background: var(--ink); cursor: grab; touch-action: none; transform: rotate(var(--turn)); }
@@ -62,8 +69,8 @@ main { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1f
 /* ---- the pile of tapes ---- */
 .songs { align-self: center; display: flex; flex-direction: column; min-height: 0; max-height: calc(100svh - 130px); }
 .songs-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-.songs h2 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-.add { position: relative; padding: 9px 16px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; transition: background .2s, color .2s; }
+.tabs { display: flex; gap: 20px; } .tabs button { white-space: nowrap; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 42px; opacity: .66; } .tabs [aria-selected=true] { opacity: 1; background: linear-gradient(var(--ink) 0 0) 0 100% / 100% 3px no-repeat; } .tabs button:hover { opacity: 1; }
+.add { white-space: nowrap; position: relative; padding: 9px 16px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--ink); font-weight: 600; transition: background .2s, color .2s; }
 .add:hover, .add:focus-within { background: var(--ink); color: var(--bg); }
 .add input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 0; }
 #list { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; overflow-y: auto; margin-left: -30px; padding: 3px 3px 3px 30px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 40%, transparent) transparent; }
@@ -77,6 +84,17 @@ main { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1f
 .tape b, .tape small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tape b { font-size: 18px; font-weight: 700; letter-spacing: -.01em; } .tape small { margin-top: 2px; font-size: 15px; }
 .tape time { font-variant-numeric: tabular-nums; }
+.use { position: absolute; right: 12px; top: 19px; height: 34px; padding: 0 12px; border-radius: 9px; background: var(--t); color: var(--c); font-size: 15px; font-weight: 600; }
+#list li:has(.use) .tape { padding-right: 112px; } .use:active { transform: scale(.96); } .use:focus-visible { outline-color: var(--ink); }
+.under .tape { box-shadow: 0 0 0 3px var(--ink); }
+
+/* ---- the lyrics card ---- */
+.words { display: grid; gap: 14px; justify-items: start; min-height: 0; }
+.card { position: relative; width: 100%; height: min(520px, calc(100svh - 250px)); overflow-y: auto; padding: 24px 24px 60px; border-radius: 10px; background: #FBF7EE; color: var(--pen); scrollbar-width: thin; }
+.card > * { display: block; width: 100%; padding: 3px 0; font: 400 25px/1.3 Grand, cursive; text-align: left; opacity: .64; transition: opacity .2s; } .card > :hover, .card > [aria-current], .untimed .card > * { opacity: 1; }
+.card > [aria-current] { background: linear-gradient(color-mix(in srgb, var(--shell) 32%, transparent) 0 0) 0 60% / 100% 74% no-repeat; }
+.solid, .line { min-width: 180px; height: 48px; padding: 0 20px; border-radius: 12px; font-weight: 600; } .solid { background: var(--ink); color: var(--bg); } .line { box-shadow: inset 0 0 0 2px var(--ink); } .solid:disabled { opacity: .6; }
+.empty p:first-child { margin-bottom: 6px; font-size: 18px; } .how { font-size: 15px; } .plain { font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .remove { position: absolute; right: 12px; top: 20px; height: 32px; padding: 0 10px; border-radius: 8px; background: var(--t); color: var(--c); font-size: 14px; font-weight: 600; opacity: 0; }
 #list li:hover .remove, .remove:focus-visible { opacity: 1; }
 @media (hover: none) { .remove { position: static; opacity: 1; display: block; margin: 4px 0 8px; height: 36px; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; } }
@@ -85,10 +103,11 @@ main { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1f
 
 @media (max-width: 980px) {
   main { grid-template: auto auto auto / minmax(0, 1fr); padding-top: 20px; } .deck { --wide: min(100%, 640px); padding: 24px 0 0; }
-  .songs { max-height: none; margin-top: 30px; width: min(100%, 640px); justify-self: center; } #list { overflow: visible; margin-left: 0; padding: 0; } .tape[aria-current] { transform: translateX(calc(var(--pad) * -.6)); }
+  .card { height: 60svh; } .songs { max-height: none; margin-top: 30px; width: min(100%, 640px); justify-self: center; } #list { overflow: visible; margin-left: 0; padding: 0; } .tape[aria-current] { transform: translateX(calc(var(--pad) * -.6)); }
 }
 @media (max-width: 560px) {
   .controls { grid-template-columns: 1fr 1fr; gap: 24px 0; } .keys { grid-column: 1 / -1; grid-row: 1; } .knob { width: auto; grid-template-columns: 68px auto; justify-content: start; gap: 0 14px; font-size: 15px; } .knob:last-child { justify-content: end; } .knob button { grid-row: 1 / 3; margin: 0; } .knob b { align-self: end; justify-self: start; } .knob span { align-self: start; justify-self: start; min-width: 48px; }
-  .keys button { height: 80px; font-size: 13px; } .seek { grid-template-columns: 38px 1fr 38px; }
+  .keys { display: grid; grid-template-columns: repeat(3, 1fr); } .keys button { height: 80px; font-size: 14px; } .keys button:nth-child(n) { border-radius: 0; } #prev, .keys #play, #next { order: -1; } .keys #prev { border-radius: 16px 0 0; } .keys #next { border-radius: 0 16px 0 0; } .keys #shuffle { border-radius: 0 0 0 16px; } .keys #speak, .keys #mix:has(+ [hidden]) { border-radius: 0 0 16px; } .seek { grid-template-columns: 38px 1fr 38px; }
 }
+@media (max-width: 370px) { .tabs { gap: 14px; } .tabs button { font-size: 19px; } .add { padding: 9px 12px; font-size: 15px; } .use { padding: 0 9px; font-size: 14px; } #list li:has(.use) .tape { padding-right: 96px; gap: 12px; } .tape img { width: 46px; height: 46px; } }
 @media (prefers-reduced-motion: reduce) { *, :root { transition-duration: .01s !important; } }

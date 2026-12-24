@@ -50,6 +50,11 @@ async function readTag(file) {
     if (size <= 0 || to > bytes.length) break;
     if (id === 'TIT2' || id === 'TT2') out.title = text(from, to);
     if (id === 'TPE1' || id === 'TP1') out.artist = text(from, to);
+    if ((id === 'USLT' || id === 'ULT') && !out.lyrics) { // skip the language and the description
+      const wide = bytes[from] === 1 || bytes[from] === 2; let q = from + 4;
+      if (wide) { while (q < to && (bytes[q] || bytes[q + 1])) q += 2; q += 2; } else { while (q < to && bytes[q]) q++; q++; }
+      out.lyrics = new TextDecoder(['windows-1252', 'utf-16', 'utf-16be', 'utf-8'][bytes[from]] || 'utf-8').decode(bytes.subarray(q, to)).replace(/\0+$/, '').trim();
+    }
     if ((id === 'APIC' || id === 'PIC') && !out.art) {
       const wide = bytes[from] === 1 || bytes[from] === 2;
       let q = from + 1, type = '';
@@ -109,5 +114,5 @@ async function makeSong(file) {
   const id = `own-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const [bg, shell] = PAIRS[[...file.name].reduce((n, c) => n + c.charCodeAt(0), 0) % PAIRS.length];
   const look = tag.art ? await coloursOf(tag.art).catch(() => (delete tag.art, null)) : null;
-  return { id, title: tidy(tag.title || right.join(' - ') || left) || 'Untitled', artist: tidy(tag.artist || (right.length ? left : '')), length, file, art: tag.art, bg, shell, ...look };
+  return { id, title: tidy(tag.title || right.join(' - ') || left) || 'Untitled', artist: tidy(tag.artist || (right.length ? left : '')), length, file, art: tag.art, bg, shell, ...look, words: tag.lyrics || '' };
 }

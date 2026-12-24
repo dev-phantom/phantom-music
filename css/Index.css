@@ -28,10 +28,10 @@ main { min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1f
 .cover { position: absolute; left: 9.2%; top: 11.2%; width: 14.6%; aspect-ratio: 1; object-fit: cover; border-radius: 1.2cqw; }
 .label { position: absolute; left: 26.2%; right: 10.8%; top: 8.6%; color: var(--pen); }
 .bare .label { left: 10%; } .bare .line { d: path('M100 126H892M100 184H892'); }
-.label input { display: block; width: 100%; height: 11.6cqw; font: 400 var(--title)/1 Grand, cursive; text-overflow: ellipsis; border-radius: 6px; outline-offset: 0; }
+.label input { display: block; width: 100%; height: 11.6cqw; --size: calc(var(--title) * var(--fit, 1)); position: relative; top: calc(1.3cqw - .267 * var(--size)); /* sits on the first line, whatever its size */ font: 400 var(--size)/1 Grand, cursive; text-overflow: ellipsis; border-radius: 6px; outline-offset: 0; }
 .label input[readonly] { cursor: default; pointer-events: none; }
 .label input:not([readonly]):hover { background: rgb(31 42 90 / .07); }
-.label p { margin-top: -1.7cqw; height: 5.8cqw; font: 400 4cqw/1.4 Grand, cursive; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.label p { position: absolute; left: 0; right: 0; top: 9.05cqw; height: 5.8cqw; font: 400 4cqw/1.4 Grand, cursive; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .reels { position: absolute; left: 17.6%; right: 17.6%; top: 36.7%; height: 31%; border-radius: 10cqw; cursor: grab; touch-action: none; }
 .reels.held { cursor: grabbing; }
 

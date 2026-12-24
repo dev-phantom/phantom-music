@@ -2,7 +2,7 @@
 // without a gap and can run it into another song on the beat. If anything here fails, <audio> simply carries on.
 const Mix = (() => {
   const RATE = 44100, FADE = 512 / RATE, CHUNK = 4, LONGEST = 12 * 60;
-  let ctx = null, out = null, loud = 1, on = false, tape = null, plan = null, beat = null, used = [], want = 0;
+  let ctx = null, out = null, loud = 1, on = false, tape = null, plan = null, beat = null, used = [], visits = {}, want = 0;
   const ui = {}, decks = new Map(), tempos = JSON.parse(localStorage.getItem('phantom-tempos') || '{}');
 
   /* one job at a time, urgent ones first. ask() is called when its turn comes, so it can use the time as it is then. */
@@ -75,7 +75,7 @@ const Mix = (() => {
   async function into(to, quick, tries = 0) {
     const from = tape, mark = from.mark = {}, t0 = performance.now(), slack = quick ? .5 + tries * .8 : 9 + tries * 6;
     const fresh = () => tape === from && from.mark === mark && !plan;
-    let m; try { m = await main.run(() => fresh() && { job: 'mix', a: from.song.id, b: to.id, min: barAfter(now() + slack), quick, avoid: used }, quick); } catch { return false; }
+    let m; try { m = await main.run(() => fresh() && { job: 'mix', a: from.song.id, b: to.id, min: barAfter(now() + slack), quick, avoid: used, since: from.since || 0, visit: visits[to.id] || 0 }, quick); } catch { return false; }
     if (!fresh() || !m) return false;
     const at = timeAt(m.start); if (at < now() + .02) return tries < 3 ? into(to, quick, tries + 1) : false;
     const deck = await load(to); if (!fresh()) return false;
@@ -84,7 +84,7 @@ const Mix = (() => {
     plan = { ...m, sound: null, from: from.song, to, node, tape: b, at, meetAt: at + m.meet / RATE, end: b.t0, stage: 0, now: now(), made: performance.now() - t0, bar: m.from };
     if (beat) trim(at);
     from.g.setValueAtTime(from.deck.info.level, at - 1 / RATE); from.g.setValueAtTime(0, at);
-    used = [m.kind, ...used].slice(0, 2); ui.planned?.(plan); return true;
+    b.since = m.enter; used = [m.kind, ...used].slice(0, 6); ui.planned?.(plan); return true;
   }
   function unplan() {
     if (!plan) return; const p = plan; plan = null; silence(p.node); silence(p.tape);
@@ -95,7 +95,7 @@ const Mix = (() => {
     if (!plan || !ctx) return; const t = now();
     if (plan.stage === 0 && t >= plan.at) { plan.stage = 1; if (beat) { beat = null; ui.beat?.(null); } ui.begin?.(plan); }
     if (plan.stage === 1 && t >= plan.meetAt) { plan.stage = 2; ui.meet?.(plan); }
-    if (plan.stage === 2 && t >= plan.end) { const p = plan; silence(tape); plan = null; tape = p.tape; ui.land?.(p); ahead(); }
+    if (plan.stage === 2 && t >= plan.end) { const p = plan; silence(tape); plan = null; tape = p.tape; visits[p.to.id] = (visits[p.to.id] || 0) + 1; ui.land?.(p); ahead(); }
   }
   /** Seconds into either song while two are playing. */
   function during(side) { const x = (now() - plan.at) * RATE, t = plan.beats; let i = 0; while (i < t.length - 2 && t[i + 1] < x) i++; const b = i + (x - t[i]) / (t[i + 1] - t[i]), s = plan[side]; return Math.max(0, (s.at + b * s.beat) / RATE); }

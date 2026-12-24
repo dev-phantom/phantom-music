@@ -114,5 +114,8 @@ async function makeSong(file) {
   const id = `own-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const [bg, shell] = PAIRS[[...file.name].reduce((n, c) => n + c.charCodeAt(0), 0) % PAIRS.length];
   const look = tag.art ? await coloursOf(tag.art).catch(() => (delete tag.art, null)) : null;
-  return { id, title: tidy(tag.title || right.join(' - ') || left) || 'Untitled', artist: tidy(tag.artist || (right.length ? left : '')), length, file, art: tag.art, bg, shell, ...look, words: tag.lyrics || '' };
+  const artist = tidy(tag.artist || (right.length ? left : '')); let title = tidy(tag.title || right.join(' - ') || left);
+  if (artist && title.toLowerCase().startsWith(`${artist.toLowerCase()} - `)) title = title.slice(artist.length + 3); // the artist has a line of their own
+  title = title.replace(/\s*[([]?prod\.? by .*$/i, '').trim();
+  return { id, title: title || 'Untitled', artist, length, file, art: tag.art, bg, shell, ...look, words: tag.lyrics || '' };
 }

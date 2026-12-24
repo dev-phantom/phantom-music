@@ -92,7 +92,7 @@ function announce(song) {
   save({ id: song.id });
   if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: song.artist, artwork: song.cover ? [{ src: new URL(song.cover, location.href).href }] : [] });
 }
-const fitTitle = () => { const t = $('title'); t.style.fontSize = ''; const k = t.clientWidth / t.scrollWidth; if (k < 1) t.style.fontSize = `calc(var(--title) * ${Math.max(.55, k * .97)})`; };
+const fitTitle = () => { const t = $('title'); t.style.removeProperty('--fit'); const k = t.clientWidth / t.scrollWidth; if (k < 1) t.style.setProperty('--fit', Math.max(.55, k * .97)); };
 $('title').addEventListener('change', () => {
   if (!current.own) return;
   current.title = $('title').value.trim() || 'Untitled';
@@ -302,7 +302,10 @@ function nod(m) { // the tapes move on the beat, one then the other
 }
 Object.assign(Mix.ui, {
   next: () => { const n = upNext(); return n === current ? null : n; },
-  lines: (song) => Lyrics.timed(song),
+  lines: (song) => {
+    if (saved.words && !song.looked && !Lyrics.of(song)) { song.looked = true; Lyrics.find(song).then((l) => l && gotWords(song, l)).catch(() => {}); }
+    return Lyrics.timed(song);
+  },
   tempo: () => { if (Mix.on) drawList(); },
   planned: (p) => { const at = p.a.at / 44100, soon = p.at - p.now < 8; $('seek').style.setProperty('--mark', `${at / length() * 100}%`); if (!over || soon) say(soon ? `${p.to.title} is coming in.` : `${p.to.title} comes in at ${clock(at)}.`, soon ? 0 : 6000); },
   unplanned: () => { $('seek').style.removeProperty('--mark'); if (guest) { dropGuest(); label(current); } },
@@ -313,7 +316,7 @@ Object.assign(Mix.ui, {
     node.style.setProperty('--shell', p.to.shell); node.style.setProperty('--on', dark(p.to.shell) ? '#fff' : '#17151A');
     const img = node.querySelector('.cover'), t = node.querySelector('input'); img.src = p.to.cover || ''; img.hidden = !p.to.cover; node.classList.toggle('bare', !p.to.cover);
     t.value = p.to.title; node.querySelector('p').textContent = p.to.artist; node.querySelector('defs').remove(); node.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
-    bay.append(node); t.style.fontSize = ''; const k = t.clientWidth / t.scrollWidth; if (k < 1) t.style.fontSize = `calc(var(--title) * ${Math.max(.55, k * .97)})`;
+    bay.append(node); t.style.removeProperty('--fit'); const k = t.clientWidth / t.scrollWidth; if (k < 1) t.style.setProperty('--fit', Math.max(.55, k * .97));
     guest = { node, reels: parts(node) }; nodded = -1; void node.offsetWidth; bay.classList.add('both'); say(`${p.says}.`, 0); drawList();
   },
   meet: (p) => { current = p.to; queue = queue.filter((s) => s !== current); last = 0; paint(current); announce(current); drawList(); drawWords(); },
@@ -344,7 +347,7 @@ function drawWords(note = '') {
   line = -1; const song = current, lines = Lyrics.of(song), box = $('words'); if (tab !== 'words') return;
   if (!lines?.length) {
     const p = document.createElement('p'); p.textContent = note || `No lyrics for ${song.title} yet.`;
-    const small = document.createElement('p'); small.className = 'how'; small.textContent = 'Find lyrics sends the title and artist to lrclib.net, a free lyrics library.';
+    const small = document.createElement('p'); small.className = 'how'; small.textContent = 'Find lyrics sends the title and artist to lrclib.net, a free lyrics library. After the first time, Mix looks up each song it plays, so it can match a word in one to a word in the next.';
     box.className = 'words empty'; box.replaceChildren(p, button('Find lyrics', findWords), button('Add a lyrics file', () => $('lrc').click(), 'line'), small); return;
   }
   const timed = lines[0].at !== undefined, card = document.createElement('div'); card.className = 'card';
@@ -352,10 +355,10 @@ function drawWords(note = '') {
   box.className = `words${timed ? '' : ' untimed'}`; box.replaceChildren(card, button('Remove these lyrics', () => { Lyrics.set(song, null); Mix.lines(song, null); drawWords(); }, 'plain'));
   card.addEventListener('wheel', () => { touched = Date.now(); }, { passive: true }); card.addEventListener('touchmove', () => { touched = Date.now(); }, { passive: true });
 }
-function gotWords(song, lines) { Lyrics.set(song, lines); Mix.lines(song, Lyrics.timed(song)); if (song === current) drawWords(); }
+function gotWords(song, lines) { Lyrics.set(song, lines); Mix.lines(song, Lyrics.timed(song)); if (song === current) drawWords(); if (Mix.live && (song === current || song === upNext())) Mix.replan(); }
 async function findWords(e) {
   const song = current, b = e.target; b.disabled = true; b.textContent = 'Looking';
-  try { const lines = await Lyrics.find(song); if (lines) gotWords(song, lines); else if (song === current) drawWords(`Couldn’t find ${song.title}. Check the title and artist, or add a lyrics file.`); }
+  try { const lines = await Lyrics.find(song); save({ words: true }); if (lines) gotWords(song, lines); else if (song === current) drawWords(`Couldn’t find ${song.title}. Check the title and artist, or add a lyrics file.`); }
   catch { if (song === current) drawWords('Couldn’t reach the lyrics library. Check your internet and try again.'); }
 }
 $('lrc').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) gotWords(current, Lyrics.parse(await f.text())); });

@@ -6,17 +6,17 @@ const jobs = {
   load({ id, title, L, R, lines, keep }) {
     const sound = { L, R }, song = Object.assign(analyse(sound), { title });
     if (!(song.bpm > 0) || !(song.bars >= 8)) throw new Error('no beat');
-    song.heard = song.sung; if (lines) song.sung = sungFrom(lines, song);
+    song.heard = song.sung; shape(sound, song); if (lines) learn(song, lines);
     if (keep) deck.set(id, { sound, song });
     return [about(song)];
   },
-  lines({ id, lines }) { const d = deck.get(id); if (d) d.song.sung = lines ? sungFrom(lines, d.song) : d.song.heard; return [true]; },
+  lines({ id, lines }) { const d = deck.get(id); if (d) learn(d.song, lines); return [true]; },
   drop({ id }) { deck.delete(id); return [true]; },
-  mix({ a, b, min, quick, avoid }) {
-    const A = deck.get(a), B = deck.get(b), plan = choose(A.song, B.song, min, { quick, avoid });
+  mix({ a, b, min, ...how }) {
+    const A = deck.get(a), B = deck.get(b), plan = choose(A.song, B.song, min, how);
     if (!plan) return [null];
-    const m = transition(plan.kind, A.sound, A.song, B.sound, B.song, plan.from);
-    return [{ ...m, from: plan.from, says: MIXES[plan.kind].says(A.song, B.song) }, m.sound];
+    const m = transition(plan, A.sound, A.song, B.sound, B.song);
+    return [{ ...m, from: plan.from, says: MOVES[plan.kind].says(A.song.title, B.song.title, plan) }, m.sound];
   },
   blend({ a, b, from, bars, part }) {
     const A = deck.get(a), B = deck.get(b), m = blend(A.sound, A.song, B.sound, B.song, from, bars, part), n = m.sound.L.length, t = m.tail;

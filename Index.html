@@ -1,109 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-    <link rel="stylesheet" href="fontawesome/css/all.css"/>
-    <link rel="stylesheet" href="./css/Index.css" />
-    <title>Phantom Music Player</title>
-    <script src="/js/jquery.js"></script>
-  </head>
-  <body>
-    <div class="main-container">
-      <div class="card">
-        <div class="Phantom">Phantom</div>
-        <div class="head">Music Player</div>
-        <div class="img-container">
-          <img src="img10.jpg" alt="music-cover" id="cover" />
-        </div>
-        
-        <div class="music-container" id="music-container">
-          <div class="music-info" id="music-info">
-            <h4 id="title"></h4>
-            <div class="progress-container" id="progress-container">
-              <div class="progress" id="progress"></div>
-            </div>
-          </div>
-          <audio src="CKay.mp3" id="audio"></audio>
-          <div class="navigation">
-            <button id="prev" class="action-btn">
-              <i class="fas fa-backward"></i>
-            </button>
-            <button id="play" class="action-btn action-btn-big">
-              <i class="fas fa-play"></i>
-            </button>
-            <button id="next" class="action-btn">
-              <i class="fas fa-forward"></i>
-            </button>
-        
-          </div>
-          <div class="navigation">
-            <button id="playlist" class="action-btn">
-              <i class="fas fa-bars"></i>
-            </button>
-            <button id="shuffle" class="action-btn">
-              <i class="fas fa-random"></i>
-            </button>
-            <p><button type="button" onclick="runSpeechRecognition()" class="action-btn action-btn-big"><i
-                  class="fas fa-microphone"></i></button> &nbsp; </p>
-            
-            <button id="timer" class="action-btn">
-              <i class="fas fa-stopwatch"></i>
-            </button>
-            <button id="mute" class="action-btn">
-              <i class="fas fa-volume-mute"></i>
-            </button>
-          </div>
-          <div id="action"></div>
-          <div id="output" class="hide"></div>
-          <div id="time-info"></div>
-          <div class="timer" id="timer-info">
-            <div class="timer-container">
-              <div class="button-timer">
-                <button onclick="fifteen()">15 mins</button>
-              </div>
-              
-              <div class="button-timer">
-                <button onclick="thirty()">30 mins</button>
-              </div>
-              <div class="button-timer">
-                <button onclick="fourty()">45 mins</button>
-              </div>
-              <div class="button-timer">
-                <button onclick="off()">off</button>
-              </div>
-            </div>
-          </div>
-          <div id="playlist-items">
-            <div id="playlist-item">
-              <div class="card">
-                <div class="title">My songs</div>
-                <div class="btn-a" onclick="lie()">
-                  <div class="song-title">Lie</div>
-                  <div class="artist">Kizz daniel</div>
-                </div>
-                <div class="btn-b" onclick="bloody()">
-                  <div class="song-title">bloody Samaritan</div>
-                  <div class="artist">Ayra star</div>
-                </div>
-                <div class="btn-a" onclick="love()">
-                  <div class="song-title">love nwantiti</div>
-                  <div class="artist">CKay</div>
-                </div>
-                <div class="btn-b" onclick="away()">
-                  <div class="song-title">Away</div>
-                  <div class="artist">Ayra star</div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <footer>
-            Powered By <span>Phantom musica</span>
-          </footer>
-        </div>
-      </div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phantom</title>
+<meta name="description" content="Your own songs on cassettes. Drop in an MP3 and press play.">
+<meta name="theme-color" content="#EDE6DA">
+<link rel="icon" href="covers/icon.svg">
+<link rel="stylesheet" href="css/Index.css">
+</head>
+<body>
+<main>
+  <h1 class="logo">Phantom</h1>
+
+  <section class="deck" aria-label="Player">
+    <div class="bay" id="bay">
+    <div class="cassette" id="cassette">
+      <svg viewBox="0 0 1000 632" aria-hidden="true">
+        <defs><clipPath id="window"><rect x="176" y="232" width="648" height="196" rx="98"/></clipPath></defs>
+        <rect class="shell" width="1000" height="632" rx="46"/>
+        <path class="shade" d="M0 560v26a46 46 0 0 0 46 46h908a46 46 0 0 0 46-46v-26a46 46 0 0 1-46 46H46a46 46 0 0 1-46-46z"/>
+        <path class="shade" d="M222 606l30-98a22 22 0 0 1 21-16h454a22 22 0 0 1 21 16l30 98z"/>
+        <g class="hole"><circle cx="330" cy="556" r="17"/><circle cx="670" cy="556" r="17"/><rect x="424" y="544" width="26" height="26" rx="6"/><rect x="550" y="544" width="26" height="26" rx="6"/></g>
+        <g class="screw"><circle cx="36" cy="38" r="13"/><circle cx="964" cy="38" r="13"/><circle cx="36" cy="560" r="13"/><circle cx="964" cy="560" r="13"/><path d="M29 31l14 14M957 45l14-14M29 567l14-14M957 553l14 14"/></g>
+        <rect class="paper" x="72" y="50" width="856" height="410" rx="24"/>
+        <path class="line" d="M262 126H892M262 184H892"/>
+        <path class="band" d="M72 278h856v52H72z"/><path class="band two" d="M72 330h856v52H72z"/>
+        <rect class="dark" x="176" y="232" width="648" height="196" rx="98"/>
+        <g clip-path="url(#window)"><circle class="pack packL" cx="290" cy="330" r="190"/><circle class="pack packR" cx="710" cy="330" r="66"/></g>
+        <g class="hub hubL"><circle r="60"/><path d="M0-42v17M36.4-21l-14.7 8.5M36.4 21l-14.7-8.5M0 42V25M-36.4 21l14.7-8.5M-36.4-21l14.7 8.5"/></g>
+        <g class="hub hubR"><circle r="60"/><path d="M0-42v17M36.4-21l-14.7 8.5M36.4 21l-14.7-8.5M0 42V25M-36.4 21l14.7-8.5M-36.4-21l14.7 8.5"/></g>
+      </svg>
+      <img class="cover" id="cover" alt="">
+      <div class="label"><input id="title" aria-label="Song title" spellcheck="false" autocomplete="off"><p id="artist"></p></div>
+      <div class="reels" id="reels" title="Drag a reel to wind the tape"></div>
     </div>
-    <script src="/js/Index.js"></script>
-  </body>
+    </div>
+
+    <div class="seek"><time id="now">0:00</time><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in the song"><time id="total">0:00</time></div>
+
+    <div class="controls">
+      <div class="knob"><button id="volume" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></button><b>Volume</b><span></span></div>
+      <div class="keys">
+        <button id="shuffle" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h3.2c1.6 0 3 .8 3.9 2.1l3.8 5.8c.9 1.3 2.3 2.1 3.9 2.1H21M3 17h3.2c1.6 0 3-.8 3.9-2.1M13.9 9.1C14.8 7.8 16.2 7 17.8 7H21M18.5 4L21 7l-2.5 3M18.5 14l2.5 3-2.5 3"/></svg>Shuffle</button>
+        <button id="prev"><svg viewBox="0 0 24 24"><path class="fill" d="M19 6v12l-9-6zM5 6h2.5v12H5z"/></svg>Back</button>
+        <button id="play" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="fill" d="M7 5l12 7-12 7z"/></svg><span>Play</span></button>
+        <button id="next"><svg viewBox="0 0 24 24"><path class="fill" d="M5 6v12l9-6zM16.5 6H19v12h-2.5z"/></svg>Next</button>
+        <button id="mix" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><path class="cap" d="M3 15h6M9 8h6M15 13h6"/></svg>Mix</button>
+        <button id="speak" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Speak</button>
+      </div>
+      <div class="knob"><button id="sleep" role="slider" aria-label="Sleep timer, minutes" aria-valuemin="0" aria-valuemax="60"><i></i></button><b>Sleep</b><span></span></div>
+    </div>
+    <p class="say" id="say" role="status"></p>
+  </section>
+
+  <section class="songs" id="songs" aria-label="Songs and lyrics">
+    <div class="songs-top"><div class="tabs" role="tablist"><button role="tab" id="tab-list" aria-controls="list" aria-selected="true">My songs</button><button role="tab" id="tab-words" aria-controls="words" aria-selected="false">Lyrics</button></div><label class="add">Add songs<input type="file" id="files" accept="audio/*,.mp3,.m4a,.flac,.ogg,.wav" multiple></label></div>
+    <ul id="list" role="tabpanel" aria-labelledby="tab-list"></ul>
+    <div class="words" id="words" role="tabpanel" aria-labelledby="tab-words" hidden></div>
+    <input type="file" id="lrc" accept=".lrc,.txt,text/plain" hidden>
+  </section>
+</main>
+<div class="drop" id="drop" hidden>Drop your songs here</div>
+<audio id="audio" preload="metadata"></audio>
+<script src="js/songs.js"></script>
+<script src="js/lyrics.js"></script>
+<script src="js/mix.js"></script>
+<script src="js/Index.js"></script>
+</body>
 </html>
